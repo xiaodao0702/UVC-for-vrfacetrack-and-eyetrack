@@ -95,4 +95,19 @@
     <string name="facetrack_position_hint_2">摄像头 2 位置</string>
     <string name="facetrack_position_hint_3">摄像头 3 位置</string>
     <string name="facetrack_hint">画面会缩放到 320×240 灰度，按面捕眼追软件的 DIY 摄像头协议用 UDP 发送；三路时若只识别到一台设备，可改一台机一路或换端口方案。</string>
+
+    <string name="faceosc_section">面捕 → VRChat（OSC）</string>
+    <string name="faceosc_switch">开启面捕（Babble 模型识别嘴型，OSC 直接发给 VRChat）</string>
+    <string name="faceosc_status_off">未开启</string>
+    <string name="faceosc_status_loading">模型加载中…</string>
+    <string name="faceosc_status_error">出错：%1$s</string>
+    <string name="faceosc_status_no_target">请在下方填写运行 VRChat 的电脑 IP</string>
+    <string name="faceosc_status_waiting">等待摄像头 %1$d 画面…（在对应摄像头卡片打开采集）</string>
+    <string name="faceosc_status_sending">已发送 · %1$d fps · → %2$s:%3$d</string>
+    <string name="faceosc_source_hint">面捕摄像头</string>
+    <string name="faceosc_host_hint">VRChat 电脑 IP</string>
+    <string name="faceosc_port_hint">端口（默认 9000）</string>
+    <string name="faceosc_apply">应用</string>
+    <string name="faceosc_bad_target">请输入有效的 IP 和端口（1–65535）</string>
+    <string name="faceosc_hint">VRChat 设置里开启 OSC，虚拟形象要支持面部追踪（Use All Tracking Keys）。手机与电脑连同一个 Wi‑Fi。模型来自开源项目 Babble（非商用许可）。</string>
 </resources>

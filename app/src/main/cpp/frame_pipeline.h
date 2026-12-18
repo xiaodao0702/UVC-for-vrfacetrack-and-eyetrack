@@ -40,6 +40,14 @@ jbyteArray take_latest_frame(JNIEnv *env, int cam);
 void set_facetrack_enabled(int cam, bool enabled);
 jbyteArray take_facetrack_frame(JNIEnv *env, int cam);
 
+/**
+ * On-device face capture (Babble ONNX model → OSC) needs its own latest-JPEG
+ * slot per camera: the model worker takes frames without stealing them from the
+ * preview or the DIY-camera UDP bridge. Drop-old semantics.
+ */
+void set_facemodel_enabled(int cam, bool enabled);
+jbyteArray take_facemodel_frame(JNIEnv *env, int cam);
+
 void http_subscriber_add(int cam);
 void http_subscriber_remove(int cam);
 int http_subscriber_count(int cam);

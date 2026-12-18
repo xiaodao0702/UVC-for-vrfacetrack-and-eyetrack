@@ -100,6 +100,21 @@ Java_com_omoai_simpleuvcstreamer_uvc_UvcNative_nativeTakeFaceTrackFrame(
     return uvc_engine::take_facetrack_frame(env, index);
 }
 
+JNIEXPORT void JNICALL
+Java_com_omoai_simpleuvcstreamer_uvc_UvcNative_nativeSetFaceModelEnabled(
+        JNIEnv *env, jobject thiz, jint index, jboolean enabled) {
+    (void) env;
+    (void) thiz;
+    uvc_engine::set_facemodel_enabled(index, enabled == JNI_TRUE);
+}
+
+JNIEXPORT jbyteArray JNICALL
+Java_com_omoai_simpleuvcstreamer_uvc_UvcNative_nativeTakeFaceModelFrame(
+        JNIEnv *env, jobject thiz, jint index) {
+    (void) thiz;
+    return uvc_engine::take_facemodel_frame(env, index);
+}
+
 JNIEXPORT jint JNICALL
 Java_com_omoai_simpleuvcstreamer_uvc_UvcNative_nativeStartHttpServer(
         JNIEnv *env, jobject thiz, jint index, jint port) {

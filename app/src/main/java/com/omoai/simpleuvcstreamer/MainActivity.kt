@@ -33,6 +33,7 @@ import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import com.omoai.simpleuvcstreamer.facetrack.FaceTrackProtocol
+import com.omoai.simpleuvcstreamer.faceosc.FaceOscBridge
 import com.omoai.simpleuvcstreamer.preview.FramePreviewController
 import com.omoai.simpleuvcstreamer.service.BatteryKeepAlive
 import com.omoai.simpleuvcstreamer.service.CaptureKeepAlive
@@ -118,6 +119,16 @@ class MainActivity : AppCompatActivity(), CaptureService.Listener {
     private val faceTrackFlagShown =
         IntArray(UvcNative.CAMERA_COUNT) { Int.MIN_VALUE }
 
+    // 本机面捕 → VRChat（Babble ONNX 模型 + VRChat 原生 OSC 面捕）
+    private lateinit var switchFaceOsc: MaterialSwitch
+    private lateinit var tvFaceOscStatus: TextView
+    private lateinit var dropdownFaceOscSource: AutoCompleteTextView
+    private lateinit var editFaceOscHost: TextInputEditText
+    private lateinit var editFaceOscPort: TextInputEditText
+    private lateinit var btnApplyFaceOsc: MaterialButton
+    private var suppressFaceOscSourceCallback = false
+    private var faceOscSourceShown = Int.MIN_VALUE
+
     private var capture: CaptureService? = null
     private var bound = false
     private var pendingAttachDevice: UsbDevice? = null
@@ -169,6 +180,7 @@ class MainActivity : AppCompatActivity(), CaptureService.Listener {
             }
             refreshHttpUi(forceList = false)
             renderFaceTrack()
+            renderFaceOsc()
             fpsHandler.postDelayed(this, 1000)
         }
     }
@@ -249,6 +261,7 @@ class MainActivity : AppCompatActivity(), CaptureService.Listener {
         }
 
         bindFaceTrackUi()
+        bindFaceOscUi()
 
         handleUsbAttachIntent(intent)
         fpsHandler.post(fpsRunnable)
@@ -450,6 +463,115 @@ class MainActivity : AppCompatActivity(), CaptureService.Listener {
         }
     }
 
+    // ------------------------------------------------------- 面捕 → VRChat（OSC）UI
+
+    private fun bindFaceOscUi() {
+        switchFaceOsc = findViewById(R.id.switchFaceOsc)
+        tvFaceOscStatus = findViewById(R.id.tvFaceOscStatus)
+        dropdownFaceOscSource = findViewById(R.id.dropdownFaceOscSource)
+        editFaceOscHost = findViewById(R.id.editFaceOscHost)
+        editFaceOscPort = findViewById(R.id.editFaceOscPort)
+        btnApplyFaceOsc = findViewById(R.id.btnApplyFaceOsc)
+
+        val sourceLabels = Array(UvcNative.CAMERA_COUNT) { i ->
+            getString(R.string.camera_title, i + 1)
+        }
+        dropdownFaceOscSource.setAdapter(
+            ArrayAdapter(this, R.layout.item_spinner_dropdown, sourceLabels)
+        )
+        dropdownFaceOscSource.setOnClickListener {
+            if (dropdownFaceOscSource.isEnabled) dropdownFaceOscSource.showDropDown()
+        }
+        dropdownFaceOscSource.setOnItemClickListener { _, _, pos, _ ->
+            if (suppressFaceOscSourceCallback) return@setOnItemClickListener
+            if (pos in 0 until UvcNative.CAMERA_COUNT) {
+                capture?.setFaceOscSource(pos)
+                renderFaceOsc()
+            }
+        }
+
+        switchFaceOsc.setOnCheckedChangeListener { _, checked ->
+            capture?.setFaceOscEnabled(checked)
+            renderFaceOsc()
+        }
+        btnApplyFaceOsc.setOnClickListener { applyFaceOscFromUi() }
+        editFaceOscHost.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_DONE) {
+                applyFaceOscFromUi()
+                true
+            } else {
+                false
+            }
+        }
+        editFaceOscPort.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_DONE) {
+                applyFaceOscFromUi()
+                true
+            } else {
+                false
+            }
+        }
+    }
+
+    private fun applyFaceOscFromUi() {
+        val service = capture ?: return
+        val host = editFaceOscHost.text?.toString()?.trim().orEmpty()
+        val port = editFaceOscPort.text?.toString()?.trim()?.toIntOrNull()
+        if (host.isEmpty() || port == null || port !in 1..65535) {
+            Toast.makeText(this, R.string.faceosc_bad_target, Toast.LENGTH_SHORT).show()
+            return
+        }
+        service.setFaceOscTarget(host, port)
+        renderFaceOsc()
+    }
+
+    private fun renderFaceOsc() {
+        val service = capture ?: return
+        if (!::switchFaceOsc.isInitialized) return
+        val state: FaceOscBridge.State = service.faceOscState()
+        if (switchFaceOsc.isChecked != state.enabled) {
+            switchFaceOsc.setOnCheckedChangeListener(null)
+            switchFaceOsc.isChecked = state.enabled
+            switchFaceOsc.setOnCheckedChangeListener { _, checked ->
+                capture?.setFaceOscEnabled(checked)
+                renderFaceOsc()
+            }
+        }
+        tvFaceOscStatus.text = when {
+            !state.enabled -> getString(R.string.faceosc_status_off)
+            state.error != null -> getString(R.string.faceosc_status_error, state.error)
+            !state.modelReady -> getString(R.string.faceosc_status_loading)
+            state.host.isBlank() -> getString(R.string.faceosc_status_no_target)
+            state.sending -> getString(
+                R.string.faceosc_status_sending,
+                state.fps,
+                state.host,
+                state.port,
+            )
+            else -> getString(R.string.faceosc_status_waiting, state.sourceIndex + 1)
+        }
+
+        // Source camera dropdown: only touch it when the selection really changed.
+        if (faceOscSourceShown != state.sourceIndex) {
+            faceOscSourceShown = state.sourceIndex
+            suppressFaceOscSourceCallback = true
+            try {
+                dropdownFaceOscSource.setText(
+                    getString(R.string.camera_title, state.sourceIndex + 1),
+                    false,
+                )
+            } finally {
+                suppressFaceOscSourceCallback = false
+            }
+        }
+        if (!editFaceOscHost.isFocused && editFaceOscHost.text.isNullOrEmpty() && state.host.isNotEmpty()) {
+            editFaceOscHost.setText(state.host)
+        }
+        if (!editFaceOscPort.isFocused && editFaceOscPort.text.isNullOrEmpty()) {
+            editFaceOscPort.setText(state.port.toString())
+        }
+    }
+
     // ---------------------------------------------------------------- keep-alive
 
     private fun maybePromptKeepAlive() {
@@ -587,6 +709,7 @@ class MainActivity : AppCompatActivity(), CaptureService.Listener {
     private fun renderCaptureState() {
         slotUis.forEach { renderSlot(it) }
         renderFaceTrack()
+        renderFaceOsc()
     }
 
     private fun renderSlot(ui: SlotUi) {

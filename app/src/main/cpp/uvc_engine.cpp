@@ -412,4 +412,14 @@ jbyteArray take_facetrack_frame(JNIEnv *env, int cam) {
     return frame_pipeline::take_facetrack_frame(env, cam);
 }
 
+void set_facemodel_enabled(int cam, bool enabled) {
+    if (!valid_cam(cam)) return;
+    frame_pipeline::set_facemodel_enabled(cam, enabled);
+}
+
+jbyteArray take_facemodel_frame(JNIEnv *env, int cam) {
+    if (!valid_cam(cam)) return nullptr;
+    return frame_pipeline::take_facemodel_frame(env, cam);
+}
+
 }  // namespace uvc_engine

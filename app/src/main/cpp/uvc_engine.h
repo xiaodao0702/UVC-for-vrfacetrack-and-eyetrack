@@ -30,4 +30,8 @@ jbyteArray take_latest_frame(JNIEnv *env, int cam);
 void set_facetrack_enabled(int cam, bool enabled);
 jbyteArray take_facetrack_frame(JNIEnv *env, int cam);
 
+/** On-device face capture model (Babble): dedicated drop-old JPEG slot per camera. */
+void set_facemodel_enabled(int cam, bool enabled);
+jbyteArray take_facemodel_frame(JNIEnv *env, int cam);
+
 }  // namespace uvc_engine
