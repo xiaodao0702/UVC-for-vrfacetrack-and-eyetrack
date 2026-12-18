@@ -33,6 +33,20 @@ class FaceOscBridge(
         val port: Int,
         val fps: Int,
         val sending: Boolean,
+        // --- debugging stats (for the on-device debug panel) ---
+        val threadAlive: Boolean = false,
+        val framesTaken: Long = 0L,
+        val framesSent: Long = 0L,
+        val decodeFailures: Long = 0L,
+        val lastFrameBytes: Int = 0,
+        val lastInferMs: Long = 0L,
+        val avgInferMs: Long = 0L,
+        val modelLoadMs: Long = 0L,
+        val inputWidth: Int = 0,
+        val inputHeight: Int = 0,
+        val outputLength: Int = 0,
+        val nonZeroKeys: Int = 0,
+        val lastSentAgoMs: Long = -1L,
     )
 
     @Volatile
@@ -65,10 +79,50 @@ class FaceOscBridge(
     @Volatile
     private var socket: DatagramSocket? = null
 
+    // Debug stats / latest model output (read by the UI at ~10 Hz).
+    @Volatile
+    private var framesTaken = 0L
+
+    @Volatile
+    private var framesSent = 0L
+
+    @Volatile
+    private var decodeFailures = 0L
+
+    @Volatile
+    private var lastFrameBytes = 0
+
+    @Volatile
+    private var lastInferMs = 0L
+
+    @Volatile
+    private var avgInferMs = 0L
+
+    @Volatile
+    private var modelLoadMs = 0L
+
+    @Volatile
+    private var inputWidth = 0
+
+    @Volatile
+    private var inputHeight = 0
+
+    @Volatile
+    private var outputLength = 0
+
+    @Volatile
+    private var nonZeroKeys = 0
+
+    @Volatile
+    private var latestValues: FloatArray? = null
+
     private val modelLock = Any()
     private var model: BabbleFaceModel? = null
 
     fun isEnabled(): Boolean = enabled
+
+    /** Copy of the latest smoothed Babble outputs (45 values), or null if none yet. */
+    fun latestValues(): FloatArray? = latestValues?.copyOf()
 
     fun state(): State {
         val now = SystemClock.elapsedRealtime()
@@ -81,6 +135,19 @@ class FaceOscBridge(
             port = port,
             fps = if (enabled) fps else 0,
             sending = enabled && lastSentAt > 0L && now - lastSentAt < 1500L,
+            threadAlive = thread?.isAlive == true,
+            framesTaken = framesTaken,
+            framesSent = framesSent,
+            decodeFailures = decodeFailures,
+            lastFrameBytes = lastFrameBytes,
+            lastInferMs = lastInferMs,
+            avgInferMs = avgInferMs,
+            modelLoadMs = modelLoadMs,
+            inputWidth = inputWidth,
+            inputHeight = inputHeight,
+            outputLength = outputLength,
+            nonZeroKeys = nonZeroKeys,
+            lastSentAgoMs = if (lastSentAt > 0L) now - lastSentAt else -1L,
         )
     }
 
@@ -88,6 +155,14 @@ class FaceOscBridge(
         if (enabled == value) return
         enabled = value
         if (value) {
+            framesTaken = 0L
+            framesSent = 0L
+            decodeFailures = 0L
+            lastFrameBytes = 0
+            lastInferMs = 0L
+            avgInferMs = 0L
+            nonZeroKeys = 0
+            latestValues = null
             if (UvcNative.isLibLoaded) {
                 UvcNative.nativeSetFaceModelEnabled(sourceIndex, true)
             }
@@ -100,6 +175,7 @@ class FaceOscBridge(
             }
             fps = 0
             lastSentAt = 0L
+            latestValues = null
             FileLogger.log("FaceOsc: disabled")
         }
         fireStateChanged()
@@ -134,6 +210,7 @@ class FaceOscBridge(
             model = null
         }
         modelReady = false
+        latestValues = null
     }
 
     // ------------------------------------------------------------------ worker
@@ -155,6 +232,7 @@ class FaceOscBridge(
     }
 
     private fun workerLoop() {
+        val loadStart = SystemClock.elapsedRealtime()
         val m: BabbleFaceModel = try {
             ensureModel()
         } catch (t: Throwable) {
@@ -164,6 +242,10 @@ class FaceOscBridge(
             fireStateChanged()
             return
         }
+        modelLoadMs = SystemClock.elapsedRealtime() - loadStart
+        inputWidth = m.inputWidth
+        inputHeight = m.inputHeight
+        outputLength = m.outputLength
 
         val sock = try {
             DatagramSocket()
@@ -211,14 +293,30 @@ class FaceOscBridge(
                     Thread.sleep(6)
                     continue
                 }
-                if (!decodeLuma(jpeg, w, h, luma)) continue
+                framesTaken++
+                lastFrameBytes = jpeg.size
+                if (!decodeLuma(jpeg, w, h, luma)) {
+                    decodeFailures++
+                    continue
+                }
                 for (i in luma.indices) luma[i] = luma[i] * (1f / 255f)
                 val input = m.buildInput(luma)
+                val inferStart = SystemClock.elapsedRealtime()
                 val raw = m.predict(input)
+                val inferMs = SystemClock.elapsedRealtime() - inferStart
+                lastInferMs = inferMs
+                avgInferMs = if (avgInferMs <= 0L) inferMs else (avgInferMs * 4L + inferMs) / 5L
                 val smooth = filter.apply(raw, SystemClock.elapsedRealtime())
+                latestValues = smooth.copyOf()
                 FaceOscProtocol.buildFaceBlob(smooth, blob)
+                var nonZero = 0
+                for (b in blob) {
+                    if (b.toInt() != 0) nonZero++
+                }
+                nonZeroKeys = nonZero
                 val packet = FaceOscProtocol.buildOscMessage(blob)
                 sock.send(DatagramPacket(packet, packet.size, target, port))
+                framesSent++
                 lastInferAt = now
                 lastSentAt = now
                 if (error != null) error = null

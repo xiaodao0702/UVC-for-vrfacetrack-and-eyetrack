@@ -52,6 +52,12 @@
         <item name="android:lineSpacingExtra">4dp</item>
     </style>
 
+    <style name="Text.Uvc.Tab" parent="TextAppearance.Material3.TitleSmall">
+        <item name="android:textSize">14sp</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+
     <style name="Widget.Uvc.Card" parent="Widget.Material3.CardView.Filled">
         <item name="cardBackgroundColor">@color/panel</item>
         <item name="cardElevation">0dp</item>

@@ -21,6 +21,58 @@ object FaceOscProtocol {
     const val TRACKING_ADDRESS = "/tracking/face/v1"
     const val KEY_COUNT = 102
 
+    /** Number of Babble model outputs (mouth/cheek/tongue blendshapes). */
+    const val BABBLE_PARAM_COUNT = 45
+
+    /** Babble output names, index order matches the model output (see BABBLE_TO_TRACKING). */
+    val BABBLE_PARAM_NAMES: Array<String> = arrayOf(
+        "cheekPuffLeft",      // 0
+        "cheekPuffRight",     // 1
+        "cheekSuckLeft",      // 2
+        "cheekSuckRight",     // 3
+        "jawOpen",            // 4
+        "jawForward",         // 5
+        "jawLeft",            // 6
+        "jawRight",           // 7
+        "noseSneerLeft",      // 8
+        "noseSneerRight",     // 9
+        "mouthFunnel",        // 10
+        "mouthPucker",        // 11
+        "mouthLeft",          // 12
+        "mouthRight",         // 13
+        "mouthRollUpper",     // 14
+        "mouthRollLower",     // 15
+        "mouthShrugUpper",    // 16
+        "mouthShrugLower",    // 17
+        "mouthClose",         // 18
+        "mouthSmileLeft",     // 19
+        "mouthSmileRight",    // 20
+        "mouthFrownLeft",     // 21
+        "mouthFrownRight",    // 22
+        "mouthDimpleLeft",    // 23
+        "mouthDimpleRight",   // 24
+        "mouthUpperUpLeft",   // 25
+        "mouthUpperUpRight",  // 26
+        "mouthLowerDownLeft", // 27
+        "mouthLowerDownRight",// 28
+        "mouthPressLeft",     // 29
+        "mouthPressRight",    // 30
+        "mouthStretchLeft",   // 31
+        "mouthStretchRight",  // 32
+        "tongueOut",          // 33
+        "tongueUp",           // 34
+        "tongueDown",         // 35
+        "tongueLeft",         // 36
+        "tongueRight",        // 37
+        "tongueRoll",         // 38
+        "tongueBendDown",     // 39
+        "tongueCurlUp",       // 40
+        "tongueSquish",       // 41
+        "tongueFlat",         // 42
+        "tongueTwistLeft",    // 43
+        "tongueTwistRight",   // 44
+    )
+
     /**
      * Babble model output (45 values, index order matches Babble's own OSC
      * output order) -> Unified Expressions tracking-key indices in the

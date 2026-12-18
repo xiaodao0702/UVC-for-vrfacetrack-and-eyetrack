@@ -434,6 +434,9 @@ class CaptureService : Service(), UsbDeviceMonitor.Listener {
 
     fun faceOscState(): FaceOscBridge.State = faceOsc.state()
 
+    /** Latest smoothed Babble outputs (45 values), null until the first frame is inferred. */
+    fun faceOscValues(): FloatArray? = if (::faceOsc.isInitialized) faceOsc.latestValues() else null
+
     fun setFaceOscEnabled(enabled: Boolean) {
         if (!::faceOsc.isInitialized) return
         FaceOscPrefs.setEnabled(this, enabled)
