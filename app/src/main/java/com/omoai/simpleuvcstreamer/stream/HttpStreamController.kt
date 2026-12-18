@@ -8,7 +8,7 @@ import com.omoai.simpleuvcstreamer.uvc.UvcNative
 /**
  * Owns the HTTP MJPEG server lifecycle for ONE camera slot (native libhv).
  *
- * Each camera gets its own server instance and its own persisted port, so both
+ * Each camera gets its own server instance and its own persisted port, so all
  * cameras can be opened from different URLs at the same time.
  * Default: auto-start on [ensureStarted] with the persisted port.
  */
@@ -26,7 +26,7 @@ class HttpStreamController(context: Context, private val index: Int) {
         const val DEFAULT_PORT = 8080
         const val STREAM_PATH = "/stream.mjpg"
 
-        /** Per-camera default port: 8080 for camera 1, 8081 for camera 2, ... */
+        /** Per-camera default port: 8080 for camera 1, 8081 for camera 2, 8082 for 3. */
         fun defaultPort(index: Int): Int = (DEFAULT_PORT + index).coerceIn(1, 65535)
 
         private const val PREFS = "http_stream"

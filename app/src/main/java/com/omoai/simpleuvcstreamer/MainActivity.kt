@@ -53,7 +53,7 @@ import com.omoai.simpleuvcstreamer.uvc.UvcNative
  * UI only. USB capture and HTTP live in [CaptureService] so leaving this
  * screen does not tear down an active stream.
  *
- * Two camera slots are shown: each has its own device / resolution / fps,
+ * Three camera slots are shown: each has its own device / resolution / fps,
  * preview and start switch, plus its own HTTP port and reachable URLs.
  */
 class MainActivity : AppCompatActivity(), CaptureService.Listener {
@@ -98,6 +98,10 @@ class MainActivity : AppCompatActivity(), CaptureService.Listener {
 
     private val slotUis: Array<SlotUi> = Array(UvcNative.CAMERA_COUNT) { SlotUi(it) }
 
+    /** Layout ids of the per-slot camera card / stream block includes. */
+    private val slotCardIds = intArrayOf(R.id.cardCamera1, R.id.cardCamera2, R.id.cardCamera3)
+    private val slotStreamIds = intArrayOf(R.id.streamBlock1, R.id.streamBlock2, R.id.streamBlock3)
+
     private lateinit var switchAutoStart: MaterialSwitch
     private lateinit var switchAutoLaunch: MaterialSwitch
     private lateinit var switchBattery: MaterialSwitch
@@ -107,6 +111,7 @@ class MainActivity : AppCompatActivity(), CaptureService.Listener {
     private lateinit var tvFaceTrackStatus: TextView
     private lateinit var dropdownFaceTrackFlag1: AutoCompleteTextView
     private lateinit var dropdownFaceTrackFlag2: AutoCompleteTextView
+    private lateinit var dropdownFaceTrackFlag3: AutoCompleteTextView
     private var suppressFaceTrackFlagCallback = false
 
     /** Last flag pushed into each position dropdown; avoids re-setting it every tick. */
@@ -292,7 +297,7 @@ class MainActivity : AppCompatActivity(), CaptureService.Listener {
     // ------------------------------------------------------------- view binding
 
     private fun bindSlot(ui: SlotUi) {
-        val cardId = if (ui.index == 0) R.id.cardCamera1 else R.id.cardCamera2
+        val cardId = slotCardIds[ui.index]
         val card = findViewById<View>(cardId)
         ui.title = card.findViewById(R.id.tvCameraTitle)
         ui.tvStatus = card.findViewById(R.id.tvStatus)
@@ -308,7 +313,7 @@ class MainActivity : AppCompatActivity(), CaptureService.Listener {
         ui.imagePreview = card.findViewById(R.id.imagePreview)
         ui.title.text = getString(R.string.camera_title, ui.index + 1)
 
-        val streamRootId = if (ui.index == 0) R.id.streamBlock1 else R.id.streamBlock2
+        val streamRootId = slotStreamIds[ui.index]
         val streamRoot = findViewById<View>(streamRootId)
         ui.streamTitle = streamRoot.findViewById(R.id.tvStreamTitle)
         ui.editHttpPort = streamRoot.findViewById(R.id.editHttpPort)
@@ -374,9 +379,11 @@ class MainActivity : AppCompatActivity(), CaptureService.Listener {
         tvFaceTrackStatus = findViewById(R.id.tvFaceTrackStatus)
         dropdownFaceTrackFlag1 = findViewById(R.id.dropdownFaceTrackFlag1)
         dropdownFaceTrackFlag2 = findViewById(R.id.dropdownFaceTrackFlag2)
+        dropdownFaceTrackFlag3 = findViewById(R.id.dropdownFaceTrackFlag3)
 
         bindFaceTrackPosition(0, dropdownFaceTrackFlag1)
         bindFaceTrackPosition(1, dropdownFaceTrackFlag2)
+        bindFaceTrackPosition(2, dropdownFaceTrackFlag3)
 
         switchFaceTrack.setOnCheckedChangeListener { _, checked ->
             capture?.setFaceTrackEnabled(checked)
@@ -425,6 +432,7 @@ class MainActivity : AppCompatActivity(), CaptureService.Listener {
         }
         syncFaceTrackFlagText(0, dropdownFaceTrackFlag1, state.flags.getOrElse(0) { FaceTrackProtocol.FLAG_OFF })
         syncFaceTrackFlagText(1, dropdownFaceTrackFlag2, state.flags.getOrElse(1) { FaceTrackProtocol.FLAG_OFF })
+        syncFaceTrackFlagText(2, dropdownFaceTrackFlag3, state.flags.getOrElse(2) { FaceTrackProtocol.FLAG_OFF })
     }
 
     /**

@@ -21,8 +21,8 @@
  */
 namespace frame_pipeline {
 
-/** Camera slots this pipeline supports (index 0 / 1). */
-constexpr int kCameras = 2;
+/** Camera slots this pipeline supports (index 0 / 1 / 2). */
+constexpr int kCameras = 3;
 
 void on_frame(uvc_frame_t *frame, int cam);
 

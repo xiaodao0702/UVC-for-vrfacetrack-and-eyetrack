@@ -225,13 +225,14 @@ class FaceTrackBridge(
 
         private fun socketForSend(): DatagramSocket? {
             // Slot 0 sends from the heartbeat socket (source port 23302), exactly
-            // like the ESP32 firmware; slot 1 uses its own port so the tracker sees a
-            // second endpoint if it keys devices by address:port.
+            // like the ESP32 firmware; slots 1+ use their own ports so the tracker
+            // sees each camera as a separate endpoint if it keys devices by
+            // address:port (23304, 23305, ...).
             if (index == 0) {
                 heartbeatSocket?.let { if (!it.isClosed) return it }
             }
             ownSocket?.let { if (!it.isClosed) return it }
-            val port = if (index == 0) 0 else FaceTrackProtocol.SECOND_LOCAL_PORT
+            val port = FaceTrackProtocol.localSourcePort(index)
             val socket = runCatching { DatagramSocket(port) }.getOrNull() ?: return null
             ownSocket = socket
             return socket

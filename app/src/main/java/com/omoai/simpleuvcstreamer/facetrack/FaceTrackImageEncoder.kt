@@ -14,7 +14,7 @@ import java.io.ByteArrayOutputStream
  * a 320x240 (4:3), grayscale JPEG that fits the u16 uiTotalLen field.
  *
  * Crop + scale + grayscale are done in one Canvas pass (keeps per-frame cost low
- * enough for two cameras at ~20 fps).
+ * enough for three cameras at ~20 fps).
  */
 object FaceTrackImageEncoder {
     private const val OUT_W = 320

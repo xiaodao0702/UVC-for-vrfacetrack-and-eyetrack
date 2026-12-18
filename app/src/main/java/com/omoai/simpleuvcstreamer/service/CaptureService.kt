@@ -30,8 +30,8 @@ import java.util.concurrent.CopyOnWriteArrayList
 /**
  * Owns USB capture + HTTP MJPEG for up to [UvcNative.CAMERA_COUNT] cameras at once.
  *
- * Every camera slot (0 / 1) has its own UVC device handle, its own HTTP server on
- * its own port, and its own lifecycle state. Promoted to a connectedDevice
+ * Every camera slot (0 / 1 / 2) has its own UVC device handle, its own HTTP server
+ * on its own port, and its own lifecycle state. Promoted to a connectedDevice
  * foreground service while the user wants capture, so leaving the UI does not
  * tear down the streams.
  */
@@ -874,7 +874,7 @@ class CaptureService : Service(), UsbDeviceMonitor.Listener {
     private fun notificationText(): String {
         val streaming = slots.filter { it.isStreaming }
         return when {
-            streaming.size >= 2 -> getString(R.string.notify_two_streams)
+            streaming.size >= 2 -> getString(R.string.notify_multi_streams, streaming.size)
             streaming.size == 1 -> streaming.first().statusText
             slots.any { it.resumeOnReattach } -> getString(R.string.notify_waiting_reconnect)
             else -> getString(R.string.notify_waiting)

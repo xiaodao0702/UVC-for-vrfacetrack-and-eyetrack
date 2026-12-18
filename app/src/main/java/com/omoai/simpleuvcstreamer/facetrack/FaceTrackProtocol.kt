@@ -14,8 +14,17 @@ object FaceTrackProtocol {
     const val CAM_PORT = 23302
     const val SERVER_PORT = 23303
 
-    /** Second local source port so the tracker can see two cameras as two endpoints. */
+    /** Extra local source ports so the tracker can see each camera as its own endpoint. */
     const val SECOND_LOCAL_PORT = 23304
+
+    /**
+     * UDP source port used by the sender of camera [index]:
+     *   0 -> 0 (bind an ephemeral socket; slot 0 shares the heartbeat socket on 23302)
+     *   1 -> 23304, 2 -> 23305, ...
+     * The tracker keys DIY cameras by address:port, so distinct ports = distinct devices.
+     */
+    fun localSourcePort(index: Int): Int =
+        if (index <= 0) 0 else SECOND_LOCAL_PORT + (index - 1)
 
     const val MSG_SERVER_HEARTBEAT = 0
     const val MSG_SERVER_UNICAST_HEARTBEAT = 4

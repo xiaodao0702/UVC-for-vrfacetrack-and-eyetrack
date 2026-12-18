@@ -71,9 +71,9 @@ class UsbDeviceMonitor(
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             flags = flags or PendingIntent.FLAG_MUTABLE
         }
-        // One PendingIntent per device: two cameras can be asking permission at the
-        // same time, and a shared request code would make the second request
-        // overwrite the first one's EXTRA_DEVICE (wrong device granted).
+        // One PendingIntent per device: several cameras can be asking permission at
+        // the same time, and a shared request code would make the later request
+        // overwrite the earlier one's EXTRA_DEVICE (wrong device granted).
         val requestCode = device.deviceName.hashCode()
         val pi = PendingIntent.getBroadcast(context, requestCode, intent, flags)
         usbManager.requestPermission(device, pi)

@@ -9,8 +9,8 @@ import com.omoai.simpleuvcstreamer.util.FileLogger
 /**
  * Owns USB connection + native device handle lifecycle for ONE camera slot.
  *
- * [index] is the native camera slot (0 / 1); two instances can exist at the same
- * time, each wrapping its own UVC device.
+ * [index] is the native camera slot (0 / 1 / 2); up to three instances can exist
+ * at the same time, each wrapping its own UVC device.
  *
  * Main-line: camera MJPEG when available; otherwise YUV encoded to JPEG (turbojpeg)
  * for HTTP push. Preview decode is opt-in via [com.omoai.simpleuvcstreamer.preview.FramePreviewController].

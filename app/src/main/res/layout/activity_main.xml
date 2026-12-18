@@ -46,6 +46,14 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp" />
 
+        <!-- Camera 3 -->
+        <include
+            android:id="@+id/cardCamera3"
+            layout="@layout/card_camera"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp" />
+
         <!-- 面捕眼追软件直连（DIY 眼追/面捕摄像头协议） -->
         <com.google.android.material.card.MaterialCardView
             style="@style/Widget.Uvc.Card"
@@ -108,6 +116,22 @@
 
                     <AutoCompleteTextView
                         android:id="@+id/dropdownFaceTrackFlag2"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="none"
+                        android:textColor="@color/text_primary" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/layoutFaceTrackFlag3"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:hint="@string/facetrack_position_hint_3">
+
+                    <AutoCompleteTextView
+                        android:id="@+id/dropdownFaceTrackFlag3"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:inputType="none"
@@ -212,6 +236,13 @@
 
                 <include
                     android:id="@+id/streamBlock2"
+                    layout="@layout/stream_block"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp" />
+
+                <include
+                    android:id="@+id/streamBlock3"
                     layout="@layout/stream_block"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

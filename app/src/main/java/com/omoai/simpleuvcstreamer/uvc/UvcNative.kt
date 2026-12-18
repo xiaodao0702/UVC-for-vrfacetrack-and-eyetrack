@@ -3,14 +3,14 @@ package com.omoai.simpleuvcstreamer.uvc
 import android.util.Log
 
 /**
- * JNI surface. Every capture-level call takes a camera [index] (0 / 1) so both
- * cameras can stream independently and be served on separate HTTP ports.
+ * JNI surface. Every capture-level call takes a camera [index] (0 / 1 / 2) so
+ * all cameras can stream independently and be served on separate HTTP ports.
  */
 object UvcNative {
     private const val TAG = "UVCStreamer"
 
     /** How many camera slots the native engine supports. */
-    const val CAMERA_COUNT = 2
+    const val CAMERA_COUNT = 3
 
     var isLibLoaded: Boolean = false
         private set

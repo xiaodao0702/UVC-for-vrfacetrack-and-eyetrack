@@ -4,15 +4,15 @@
 #include <string>
 
 /**
- * libuvc capture engine with two independent camera slots.
+ * libuvc capture engine with three independent camera slots.
  *
- * Each slot owns its own uvc_device_handle_t (0 / 1). Out-of-range slots are
- * rejected with an error so a stale Java-side handle can never touch another
- * camera's device.
+ * Each slot owns its own uvc_device_handle_t (0 / 1 / 2). Out-of-range slots
+ * are rejected with an error so a stale Java-side handle can never touch
+ * another camera's device.
  */
 namespace uvc_engine {
 
-constexpr int kMaxCameras = 2;
+constexpr int kMaxCameras = 3;
 
 int init();
 

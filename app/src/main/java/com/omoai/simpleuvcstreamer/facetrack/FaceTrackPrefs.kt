@@ -24,10 +24,11 @@ object FaceTrackPrefs {
         prefs(context).edit().putInt(KEY_FLAG + index, flag).apply()
     }
 
-    /** Default: camera 1 = left eye, camera 2 = right eye. */
+    /** Default: camera 1 = left eye, camera 2 = right eye, camera 3 = mouth. */
     private fun defaultFlag(index: Int): Int = when (index) {
         0 -> FaceTrackProtocol.FLAG_LEFT_EYE
         1 -> FaceTrackProtocol.FLAG_RIGHT_EYE
+        2 -> FaceTrackProtocol.FLAG_MOUTH
         else -> FaceTrackProtocol.FLAG_OFF
     }
 

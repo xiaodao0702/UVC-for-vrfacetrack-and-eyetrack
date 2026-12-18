@@ -61,7 +61,7 @@
     <string name="status_stream_error">采集失败 · %1$d（%2$dx%3$d · %4$d fps）</string>
     <string name="status_idle">已停止采集</string>
     <string name="status_device_in_use">该摄像头已被另一路使用</string>
-    <string name="status_no_free_camera">没有空闲摄像头（另一路已占用）</string>
+    <string name="status_no_free_camera">没有空闲摄像头（已被其他路占用）</string>
     <string name="status_bad_port">端口无效（1–65535）</string>
     <string name="status_http_ok">HTTP 已监听 :%1$d</string>
     <string name="status_http_fail">HTTP 启动失败 :%1$d</string>
@@ -83,7 +83,7 @@
     <string name="notify_channel_desc">传画面时显示，避免锁屏后被系统关掉</string>
     <string name="notify_waiting">正在开始…</string>
     <string name="notify_waiting_reconnect">摄像头已拔出 · 等待重新插上</string>
-    <string name="notify_two_streams">两路摄像头采集中</string>
+    <string name="notify_multi_streams">%1$d 路摄像头采集中</string>
     <string name="notify_stop">停止</string>
 
     <string name="facetrack_section">面捕眼追软件直连</string>
@@ -93,5 +93,6 @@
     <string name="facetrack_status_connected">已连接面捕眼追软件：%1$s · 发送 %2$d fps</string>
     <string name="facetrack_position_hint_1">摄像头 1 位置</string>
     <string name="facetrack_position_hint_2">摄像头 2 位置</string>
-    <string name="facetrack_hint">画面会缩放到 320×240 灰度，按面捕眼追软件的 DIY 摄像头协议用 UDP 发送；两路时若只识别到一台设备，可改一台机一路或换端口方案。</string>
+    <string name="facetrack_position_hint_3">摄像头 3 位置</string>
+    <string name="facetrack_hint">画面会缩放到 320×240 灰度，按面捕眼追软件的 DIY 摄像头协议用 UDP 发送；三路时若只识别到一台设备，可改一台机一路或换端口方案。</string>
 </resources>
