@@ -24,9 +24,8 @@ object AppPermissions {
     private const val KEY_ASKED_PERMISSIONS = "asked_permissions"
 
     fun runtime(context: Context): Array<String> {
-        val list = mutableListOf(
-            Manifest.permission.RECORD_AUDIO,
-        )
+        // Store build: video-only streaming, no RECORD_AUDIO permission.
+        val list = mutableListOf<String>()
         // Horizon OS defines a dedicated runtime permission for external USB cameras.
         // Other Android systems do not know this permission and should not be prompted for it.
         @Suppress("DEPRECATION")

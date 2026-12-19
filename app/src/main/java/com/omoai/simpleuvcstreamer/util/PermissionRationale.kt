@@ -14,9 +14,6 @@ object PermissionRationale {
         if (AppPermissions.USB_CAMERA in missing || Manifest.permission.CAMERA in missing) {
             lines += context.getString(R.string.perm_rationale_camera)
         }
-        if (Manifest.permission.RECORD_AUDIO in missing) {
-            lines += context.getString(R.string.perm_rationale_mic)
-        }
         if (Manifest.permission.POST_NOTIFICATIONS in missing) {
             lines += context.getString(R.string.perm_rationale_notification)
         }

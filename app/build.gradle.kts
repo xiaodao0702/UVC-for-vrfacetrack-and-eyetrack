@@ -29,11 +29,11 @@ android {
 
     defaultConfig {
         applicationId = "com.omoai.simpleuvcstreamer"
-        // API 28+: libhv (FORTIFY) needs __sendto_chk; keep minSdk in sync with NDK platform.
-        minSdk = 28
+        // API 29+: store requirement (Meta Horizon 2D apps); keep minSdk in sync with NDK platform.
+        minSdk = 29
         targetSdk = 37
-        versionCode = providers.gradleProperty("releaseVersionCode").orNull?.toIntOrNull() ?: 2
-        versionName = providers.gradleProperty("releaseVersionName").orNull ?: "1.1"
+        versionCode = providers.gradleProperty("releaseVersionCode").orNull?.toIntOrNull() ?: 1
+        versionName = providers.gradleProperty("releaseVersionName").orNull ?: "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -53,7 +53,7 @@ android {
                     "-DCMAKE_TOOLCHAIN_FILE=$vcpkgRoot/scripts/buildsystems/vcpkg.cmake",
                     "-DVCPKG_MANIFEST_MODE=ON",
                     "-DVCPKG_CHAINLOAD_TOOLCHAIN_FILE=$ndkDir/build/cmake/android.toolchain.cmake",
-                    "-DANDROID_PLATFORM=android-28",
+                    "-DANDROID_PLATFORM=android-29",
                     "-DANDROID_STL=c++_shared"
                 )
             }
@@ -111,8 +111,6 @@ dependencies {
     implementation(libs.androidx.constraintlayout)
     implementation(libs.androidx.core.ktx)
     implementation(libs.material)
-    // On-device face capture model (Project Babble ONNX) → VRChat OSC.
-    implementation(libs.onnxruntime.android)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)

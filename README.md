@@ -10,7 +10,6 @@
 - **同时采集三路摄像头**（每路一个独立的 USB 句柄、分辨率/帧率、状态机）
 - **每路一个独立 HTTP MJPEG 端口**（`multipart/x-mixed-replace`），三路互不影响，可分别被多台设备访问
 - **云杪直连**：按云杪局域网协议（UDP 23302 / 23303，320×240 灰度 JPEG 分片）把画面直接发给云杪电脑端，当前用于面捕（眼追预留），最多三路（左眼 / 右眼 / 嘴部）
-- **本机面捕 → VRChat OSC**：内置 Project Babble 开源面捕模型，在手机端识别嘴型后按 VRChat 原生 OSC 面捕接口（`/tracking/face/v1`，102 字节 Unified Expressions blob）直接发给 VRChat（见下）
 - 启动后自动开 HTTP 服务；每路端口可单独修改；按网卡列出可访问地址（点按复制）
 - 本机预览默认关闭（避免解码费电）；三路都可单独打开
 - 可选：插入摄像头时由系统唤起 App 并尝试开流
@@ -54,7 +53,7 @@ ABI：`arm64-v8a`、`x86_64`。
 
 ## 使用
 
-界面顶部有三个标签页：**摄像头连接**（三路摄像头卡片 + 通用设置）、**电脑连接**（HTTP 推流地址）、**面捕与眼追**（云杪直连、面捕 → VRChat OSC、面捕参数、面捕调试）。
+界面顶部有三个标签页：**摄像头连接**（三路摄像头卡片 + 通用设置）、**电脑连接**（HTTP 推流地址）、**面捕与眼追**（云杪直连）。
 
 1. 授权 USB 摄像头 / 录音（部分机型插 UVC 会提示麦克风；视频主线仍可用）
 2. 插入 UVC 摄像头并授予 USB 权限
@@ -90,34 +89,19 @@ ABI：`arm64-v8a`、`x86_64`。
 - 三路发送端用不同本地源端口（23302 / 23304 / 23305）区分设备，追踪端按 address:port 识别；
 - 5 秒收不到心跳自动停发；位置旗标：0=左眼、1=右眼、2=嘴部。
 
-### 面捕 → VRChat（本机 Babble 模型 + OSC）
-
-不需要电脑端任何中间软件，手机/头显本机跑面捕模型，把结果用 VRChat 原生 OSC 面捕接口发给 VRChat：
-
-1. 手机与运行 VRChat 的电脑连同一个 Wi‑Fi；
-2. VRChat 设置中开启 **OSC**（默认输入端口 **9000**），并使用开启了 **Face Tracking**（Use All Tracking Keys）的虚拟形象；
-3. App「面捕与眼追」标签页 →「面捕 → VRChat（OSC）」卡片：选择「面捕摄像头」（对准嘴/脸的那一路，需先在对应摄像头卡片打开采集），填写电脑 IP 和端口（默认 9000），点「应用」；
-4. 打开「开启面捕」开关；状态显示「已发送 · N fps · → IP:9000」即成功。
-5. 同一标签页下方还有「面捕参数」面板（实时显示 Babble 模型的 45 个面部表情值）和「面捕调试」面板（模型/推理耗时/帧数/OSC 发送状态/最近面捕日志，可一键复制）。
-
-实现要点（`app/src/main/java/com/omoai/simpleuvcstreamer/faceosc/`）：
-
-- 模型：Project Babble 开源面捕模型（`EFFB0E11BS128V7.5`，ONNX，随 APK 内置在 `assets/babble/model.onnx`）；EfficientNetV2-B0，输入 224×224 灰度 `[1,1,224,224]`，输出 45 个嘴部/脸颊/舌头 blendshape。用 ONNX Runtime Android 在本机推理，约 30 fps 上限，带 One Euro 平滑；
-- 发送：VRChat 原生 OSC 面捕 `/tracking/face/v1`，单个 102 字节 blob（Unified Expressions 键位，值 = byte/255）。Babble 的 45 个输出按 VRCFT-Babble 模块的映射填入 102 键；当前只填嘴部/脸颊/舌头相关键，眼/眉键为 0；
-- 模型许可：**Babble Software Distribution License 1.0（非商用、Copyleft）**，见 `app/src/main/assets/babble/LICENSE.babble.md` 与 `NOTICE.md`；商业使用需另行获得 Project Babble 授权。
-
 ## 结构概览
 
 ```
 app/src/main/
   java/.../          # UI、USB、会话、HTTP 控制器
   java/.../facetrack/   # 云杪直连协议
-  java/.../faceosc/     # 本机面捕 ONNX 推理 + VRChat OSC 面捕发送
-  assets/babble/        # Project Babble 面捕模型 model.onnx 与许可
   cpp/               # JNI、libuvc 采集、帧管线、libhv MJPEG 服务
   cpp/overlay-ports/ # libuvc Android 补丁（iso transfer 等）
 images/              # 截图（待重拍）
 ```
+
+> 说明：商店版（`store/quest-pico` 分支）移除了内置的 Project Babble 面捕模型及其 ONNX Runtime 依赖，仅保留三路采集、HTTP 推流与云杪直连；带本机面捕 → VRChat OSC 的版本在 `main` / `dev/vrchat-osc-facetrack` 分支。
+> 商店上架指引见 `store/SUBMISSION.md`，中英文商店文案见 `store/listing.md`，素材在 `store/assets/`，隐私政策见 `PRIVACY.md`。
 
 ## 许可
 

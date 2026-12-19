@@ -15,8 +15,6 @@ import androidx.core.content.ContextCompat
 import com.omoai.simpleuvcstreamer.R
 import com.omoai.simpleuvcstreamer.facetrack.FaceTrackBridge
 import com.omoai.simpleuvcstreamer.facetrack.FaceTrackPrefs
-import com.omoai.simpleuvcstreamer.faceosc.FaceOscBridge
-import com.omoai.simpleuvcstreamer.faceosc.FaceOscPrefs
 import com.omoai.simpleuvcstreamer.stream.HttpStreamController
 import com.omoai.simpleuvcstreamer.usb.UsbDeviceMonitor
 import com.omoai.simpleuvcstreamer.usb.UvcDeviceFinder
@@ -103,10 +101,6 @@ class CaptureService : Service(), UsbDeviceMonitor.Listener {
     lateinit var faceTrack: FaceTrackBridge
         private set
 
-    /** 本机面捕（Babble 模型 → VRChat 原生 OSC 面捕 /tracking/face/v1）。 */
-    lateinit var faceOsc: FaceOscBridge
-        private set
-
     private val slots: Array<Slot> = Array(UvcNative.CAMERA_COUNT) { Slot(it) }
 
     var uvcDevices: List<UsbDevice> = emptyList()
@@ -149,7 +143,6 @@ class CaptureService : Service(), UsbDeviceMonitor.Listener {
             slot.statusText = getString(R.string.status_ready)
         }
         faceTrack = FaceTrackBridge(this) { handler.post { notifyUi() } }
-        faceOsc = FaceOscBridge(this) { handler.post { notifyUi() } }
 
         if (!UvcNative.isLibLoaded) {
             slots.forEach { it.statusText = getString(R.string.status_lib_missing) }
@@ -177,9 +170,6 @@ class CaptureService : Service(), UsbDeviceMonitor.Listener {
 
         if (FaceTrackPrefs.isEnabled(this)) {
             faceTrack.setEnabled(true)
-        }
-        if (FaceOscPrefs.isEnabled(this) && UvcNative.isLibLoaded) {
-            faceOsc.setEnabled(true)
         }
 
         if (AutoStartPrefs.isEnabled(this) || anySlotWantsStreaming()) {
@@ -258,9 +248,6 @@ class CaptureService : Service(), UsbDeviceMonitor.Listener {
         }
         if (::faceTrack.isInitialized) {
             faceTrack.setEnabled(false)
-        }
-        if (::faceOsc.isInitialized) {
-            faceOsc.release()
         }
         super.onDestroy()
     }
@@ -428,43 +415,6 @@ class CaptureService : Service(), UsbDeviceMonitor.Listener {
                 UvcNative.nativeSetFaceTrackEnabled(slot.index, false)
             }
         }
-    }
-
-    // ------------------------------------------------------------- 本机面捕 → VRChat OSC
-
-    fun faceOscState(): FaceOscBridge.State = faceOsc.state()
-
-    /** Latest smoothed Babble outputs (45 values), null until the first frame is inferred. */
-    fun faceOscValues(): FloatArray? = if (::faceOsc.isInitialized) faceOsc.latestValues() else null
-
-    fun setFaceOscEnabled(enabled: Boolean) {
-        if (!::faceOsc.isInitialized) return
-        FaceOscPrefs.setEnabled(this, enabled)
-        if (enabled && !UvcNative.isLibLoaded) {
-            FileLogger.log("FaceOsc: native lib missing — cannot run")
-            notifyUi()
-            return
-        }
-        faceOsc.setEnabled(enabled)
-        notifyUi()
-    }
-
-    fun setFaceOscSource(index: Int) {
-        if (!::faceOsc.isInitialized) return
-        if (index !in 0 until UvcNative.CAMERA_COUNT) return
-        FaceOscPrefs.setSourceIndex(this, index)
-        faceOsc.setSource(index)
-        notifyUi()
-    }
-
-    fun setFaceOscTarget(host: String, port: Int) {
-        if (!::faceOsc.isInitialized) return
-        val trimmed = host.trim()
-        val safePort = port.coerceIn(1, 65535)
-        FaceOscPrefs.setHost(this, trimmed)
-        FaceOscPrefs.setPort(this, safePort)
-        faceOsc.setTarget(trimmed, safePort)
-        notifyUi()
     }
 
     // ------------------------------------------------------------ USB listeners

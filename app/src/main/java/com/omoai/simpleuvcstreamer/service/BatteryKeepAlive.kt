@@ -39,24 +39,17 @@ object BatteryKeepAlive {
         return pm.isIgnoringBatteryOptimizations(context.packageName)
     }
 
+    // NOTE: store builds do not request REQUEST_IGNORE_BATTERY_OPTIMIZATIONS
+    // (a restricted permission on many app stores). We only open the system
+    // battery-optimization settings page; the user toggles the app manually.
     fun requestExemptionIntent(context: Context): Intent {
-        return Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
-            data = Uri.parse("package:${context.packageName}")
-        }
+        return Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
     }
 
     fun openExemptionUi(activity: Activity) {
         val pkg = activity.packageName
         try {
-            if (!isExempt(activity)) {
-                activity.startActivity(
-                    Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
-                        data = Uri.parse("package:$pkg")
-                    },
-                )
-            } else {
-                activity.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
-            }
+            activity.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
         } catch (t: Throwable) {
             FileLogger.log("Battery exemption UI failed: ${t.message}")
             try {

@@ -39,7 +39,7 @@ object UvcNative {
     external fun nativeSetFaceTrackEnabled(index: Int, enabled: Boolean)
     external fun nativeTakeFaceTrackFrame(index: Int): ByteArray?
 
-    /** 本机面捕模型（Babble ONNX → VRChat OSC）：每路一份最新 JPEG（drop-old）。 */
+    /** 本机面捕模型帧槽（预留，未启用）：每路一份最新 JPEG（drop-old）。 */
     external fun nativeSetFaceModelEnabled(index: Int, enabled: Boolean)
     external fun nativeTakeFaceModelFrame(index: Int): ByteArray?
 
