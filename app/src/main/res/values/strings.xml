@@ -1,7 +1,7 @@
 <resources>
-    <string name="app_name">UVC 立传</string>
-    <string name="brand_title">UVC 立传</string>
-    <string name="brand_subtitle">EasyUVCStreamer · USB 摄像头直推</string>
+    <string name="app_name">云杪</string>
+    <string name="brand_title">云杪</string>
+    <string name="brand_subtitle">USB 摄像头直推</string>
 
     <string name="preview_content_description">摄像头预览画面</string>
 
@@ -86,15 +86,15 @@
     <string name="notify_multi_streams">%1$d 路摄像头采集中</string>
     <string name="notify_stop">停止</string>
 
-    <string name="facetrack_section">面捕眼追软件直连</string>
-    <string name="facetrack_switch">把画面直接发给面捕眼追软件（眼追/面捕）</string>
+    <string name="facetrack_section">云杪直连（电脑端）</string>
+    <string name="facetrack_switch">把画面直接发给云杪电脑端（面捕）</string>
     <string name="facetrack_status_off">未开启</string>
-    <string name="facetrack_status_waiting">等待面捕眼追软件心跳…（电脑端开启对应的追踪功能，手机与电脑同一 WiFi）</string>
-    <string name="facetrack_status_connected">已连接面捕眼追软件：%1$s · 发送 %2$d fps</string>
+    <string name="facetrack_status_waiting">等待云杪电脑端心跳…（在电脑端打开云杪并开始发现，手机与电脑同一 WiFi）</string>
+    <string name="facetrack_status_connected">已连接云杪电脑端：%1$s · 发送 %2$d fps</string>
     <string name="facetrack_position_hint_1">摄像头 1 位置</string>
     <string name="facetrack_position_hint_2">摄像头 2 位置</string>
     <string name="facetrack_position_hint_3">摄像头 3 位置</string>
-    <string name="facetrack_hint">画面会缩放到 320×240 灰度，按面捕眼追软件的 DIY 摄像头协议用 UDP 发送；三路时若只识别到一台设备，可改一台机一路或换端口方案。</string>
+    <string name="facetrack_hint">画面会缩放到 320×240 灰度，按云杪局域网协议用 UDP 发送；三路时若只识别到一台设备，可改一台机一路或换端口方案。</string>
 
     <string name="faceosc_section">面捕 → VRChat（OSC）</string>
     <string name="faceosc_switch">开启面捕（Babble 模型识别嘴型，OSC 直接发给 VRChat）</string>
